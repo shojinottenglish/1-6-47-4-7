@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grammar Master - Lesson 4-7 & Review 1</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+    .animate-fade-in-up { animation: fadeInUp 0.4s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-blue-200">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-10">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+        <i data-lucide="book-open" class="text-blue-600 w-7 h-7"></i>
+        <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+          Grammar Master
+        </h1>
+      </div>
+      <button id="header-home-btn" onclick="goHome()" class="hidden p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-full transition">
+        <i data-lucide="home" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-8">
+    
+    <!-- Home Screen -->
+    <div id="screen-home" class="space-y-8 animate-fade-in hidden">
+      <div class="text-center space-y-3">
+        <h2 class="text-3xl font-extrabold tracking-tight">文法トレーニングへようこそ！</h2>
+        <p class="text-slate-500">学習したいカテゴリーを選んでください。</p>
+      </div>
+      <div id="category-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Categories injected here -->
+      </div>
+    </div>
+
+    <!-- Play Screen -->
+    <div id="screen-play" class="max-w-2xl mx-auto animate-fade-in hidden">
+      <!-- Progress Bar -->
+      <div class="mb-6">
+        <div class="flex justify-between items-end mb-2">
+          <span id="progress-category" class="text-sm font-bold text-blue-600 bg-blue-100 px-3 py-1 rounded-full"></span>
+          <span id="progress-count" class="text-sm font-medium text-slate-500"></span>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-2">
+          <div id="progress-bar-fill" class="bg-blue-500 h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="p-6 md:p-8 space-y-6">
+          
+          <div class="space-y-1">
+            <p id="q-section-title" class="text-sm font-bold text-blue-500 tracking-wide"></p>
+            <div class="flex items-start gap-3 pt-2">
+              <span id="q-number" class="text-lg font-bold text-slate-400 mt-1 flex-shrink-0"></span>
+              <p id="q-ja" class="text-xl font-bold leading-relaxed text-slate-800 whitespace-pre-wrap"></p>
+            </div>
+          </div>
+
+          <div id="q-en" class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-slate-700 font-medium whitespace-pre-wrap"></div>
+
+          <div class="space-y-4 pt-4">
+            <!-- Input Phase -->
+            <div id="input-phase">
+              
+              <!-- 選択式（A/B選択）問題用コンテナ -->
+              <div id="choice-container" class="hidden flex flex-col gap-3"></div>
+              
+              <!-- テキスト入力＆並べ替え用コンテナ -->
+              <div id="text-input-container">
+                <!-- 並べ替え指示メッセージ -->
+                <div id="sort-instruction" class="hidden mb-3 text-sm font-bold text-blue-600 bg-blue-50 p-3 rounded-lg border border-blue-100 flex items-center gap-2">
+                  <i data-lucide="info" class="w-5 h-5 shrink-0"></i> 
+                  <span>単語をタップして入力し、<br class="sm:hidden">必要なら正しい形に修正してください。</span>
+                </div>
+                <!-- 並べ替え単語ボタン群 -->
+                <div id="word-buttons-container" class="hidden flex-wrap gap-2 mb-4"></div>
+
+                <div class="relative w-full">
+                  <textarea id="answer-input" placeholder="解答を入力してください..." class="w-full min-h-[100px] p-4 pb-14 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all resize-y text-lg"></textarea>
+                  <button id="btn-mic" class="absolute right-3 bottom-3 p-2 text-slate-400 hover:text-blue-600 bg-white rounded-full shadow-sm border border-slate-200 transition-all active:scale-95 z-10" title="音声入力で解答する">
+                    <i data-lucide="mic" class="w-5 h-5"></i>
+                  </button>
+                </div>
+                <button id="btn-check-answer" disabled class="w-full mt-4 py-4 rounded-xl font-bold text-lg bg-blue-600 text-white hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors shadow-sm flex justify-center items-center gap-2">
+                  答えを確認する
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Modal (Popup for Answer & Explanation) -->
+    <div id="result-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 animate-fade-in">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-fade-in-up">
+        <div class="p-6 sm:p-8 overflow-y-auto space-y-6">
+          
+          <!-- 自動採点結果 -->
+          <div id="modal-auto-grade-result" class="text-center hidden"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+              <p class="text-xs font-bold text-slate-400 mb-1">あなたの回答</p>
+              <p id="modal-user-answer" class="text-lg font-medium text-slate-700 break-words"></p>
+            </div>
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50">
+              <p class="text-xs font-bold text-emerald-600 mb-1 flex items-center gap-1">
+                <i data-lucide="check-circle" class="w-4 h-4"></i> 模範解答
+              </p>
+              <p id="modal-correct-answer" class="text-lg font-bold text-emerald-800 break-words"></p>
+            </div>
+          </div>
+
+          <!-- 解説 -->
+          <div id="modal-hint-container" class="hidden text-sm text-slate-600 flex items-start gap-2 bg-yellow-50 p-4 rounded-xl border border-yellow-200">
+            <span class="font-bold text-yellow-700 whitespace-nowrap mt-0.5"><i data-lucide="lightbulb" class="inline w-4 h-4"></i> 解説:</span>
+            <div id="modal-q-hint" class="text-yellow-800 whitespace-pre-wrap leading-relaxed"></div>
+          </div>
+
+          <!-- アクションボタン -->
+          <div id="modal-action-container" class="pt-2">
+            <!-- 自己採点ボタン (記述式で不正解判定された時用の救済) -->
+            <div id="modal-self-grade" class="space-y-3">
+              <p id="self-grade-message" class="font-bold text-blue-800 text-center text-sm">自己採点してください</p>
+              <div class="flex gap-3">
+                <button onclick="handleSelfGrade(true)" class="flex-1 py-3 px-4 bg-emerald-50 text-emerald-700 border-2 border-emerald-500 rounded-xl font-bold hover:bg-emerald-500 hover:text-white transition-all flex justify-center items-center gap-1 shadow-sm"><i data-lucide="check" class="w-5 h-5"></i> 正解できた！</button>
+                <button onclick="handleSelfGrade(false)" class="flex-1 py-3 px-4 bg-rose-50 text-rose-700 border-2 border-rose-500 rounded-xl font-bold hover:bg-rose-500 hover:text-white transition-all flex justify-center items-center gap-1 shadow-sm"><i data-lucide="x" class="w-5 h-5"></i> 間違えた…</button>
+              </div>
+            </div>
+            <!-- 次へボタン (自動採点で正解、または選択/並べ替え用) -->
+            <div id="modal-next-btn" class="hidden">
+              <button onclick="nextQuestion()" class="w-full py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-all flex justify-center items-center gap-2 shadow-sm text-lg">
+                次の問題へ <i data-lucide="arrow-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="screen-result" class="max-w-lg mx-auto text-center space-y-8 animate-fade-in mt-10 hidden">
+      <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-blue-100 text-blue-600 mb-4">
+        <i data-lucide="award" class="w-12 h-12"></i>
+      </div>
+      <div class="space-y-2">
+        <h2 class="text-3xl font-extrabold text-slate-800">トレーニング完了！</h2>
+        <p id="result-message" class="text-slate-500 font-medium"></p>
+      </div>
+
+      <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 flex justify-center gap-12">
+        <div class="text-center">
+          <p class="text-sm font-bold text-slate-400 mb-1">正解</p>
+          <p id="score-correct" class="text-5xl font-extrabold text-emerald-500">0</p>
+        </div>
+        <div class="text-center">
+          <p class="text-sm font-bold text-slate-400 mb-1">不正解</p>
+          <p id="score-wrong" class="text-5xl font-extrabold text-rose-500">0</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-4 pt-4">
+        <button onclick="retryQuiz()" class="flex-1 py-4 flex justify-center items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-xl font-bold transition-colors">
+          <i data-lucide="refresh-cw" class="w-5 h-5"></i> もう一度プレイ
+        </button>
+        <button onclick="goHome()" class="flex-1 py-4 flex justify-center items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 rounded-xl font-bold transition-colors shadow-sm">
+          <i data-lucide="home" class="w-5 h-5"></i> ホームへ戻る
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // --- 統合データ定義 ---
+    const QUIZ_DATA_RAW = {
+      "Lesson 4 時制①": [
+        { sec: "1", num: "(1)", ja: "（　）内から適切なほうを選びなさい。", en: "Ann ( takes / is taking ) a walk in the park every morning.", ans: "takes", hint: "毎朝（every morning）の「現在の習慣的・反復的動作」を表すため、現在形を使います。" },
+        { sec: "1", num: "(2)", ja: "（　）内から適切なほうを選びなさい。", en: "Water ( boils / is boiling ) at 100℃.", ans: "boils", hint: "水が100度で沸騰するのは「変わることのない事実や真理」なので、現在形を使います。" },
+        { sec: "1", num: "(3)", ja: "（　）内から適切なほうを選びなさい。", en: "She ( talks / is talking ) on the phone now.", ans: "is talking", hint: "今（now）「現時点において行われている動作」を表すため、現在進行形を使います。" },
+        { sec: "1", num: "(4)", ja: "（　）内から適切なほうを選びなさい。", en: "I ( buy / am buying ) books on the Internet once a week.", ans: "buy", hint: "週に一度（once a week）の「現在の習慣的・反復的動作」を表すため、現在形を使います。" },
+        { sec: "1", num: "(5)", ja: "（　）内から適切なほうを選びなさい。", en: "Do you know the saying “Knowledge ( is / was ) power”?", ans: "is", hint: "「知は力なり」という「変わることのない真理」には現在形を使います。" },
+        { sec: "2", num: "(1)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\n私はいつも８時間寝る。", en: "I (　　) (　　) for eight hours.", ans: "always sleep", hint: "usuallyやalwaysなどの頻度を表す副詞は一般動詞の前に置きます。" },
+        { sec: "2", num: "(2)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\n私の父はスマートフォンを２台持っている。", en: "(　　) (　　) (　　) two smartphones.", ans: "My father has", hint: "haveなどの「状態動詞」は進行形にならず、現在の状態を表します。" },
+        { sec: "2", num: "(3)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\nサナは日本映画があまり好きではない。", en: "Sana (　　) (　　) Japanese movies very much.", ans: "doesn't like", hint: "likeは「状態動詞」です。現在の状態の否定文にします。" },
+        { sec: "2", num: "(4)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\nあなたは最近数学を一生懸命勉強していますか。", en: "(　　) (　　) (　　) math so hard these days?", ans: "Are you studying", hint: "最近（these days）の「ある期間に繰り返されている動作」には進行形を使います。" },
+        { sec: "3", num: "(1)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。ただし，不要な語句が１つあります。", en: "( Tom / passed / passes / the exam ) last week.", ans: "Tom passed the exam", hint: "不要な語: passes （last weekがあるので過去形を使います）" },
+        { sec: "3", num: "(2)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。ただし，不要な語句が１つあります。", en: "( Bill / going / went / fishing / often ) with his friends when he was a child.", ans: "Bill often went fishing", hint: "不要な語: going （「子どもの頃」という過去の習慣なので過去形を使います）" },
+        { sec: "3", num: "(3)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。ただし，不要な語句が１つあります。", en: "My younger sister ( was / in / a / reading / reads / novel ) the living room last night.", ans: "was reading a novel in", hint: "不要な語: reads （昨夜「～していた」という過去進行形を使います）" },
+        { sec: "3", num: "(4)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。ただし，不要な語句が１つあります。", en: "Masahiro Tanaka once ( belongs/ belonged / the / New York Yankees / to ).", ans: "belonged to the New York Yankees", hint: "不要な語: belongs （once「かつて」という過去の状態なので過去形を使います）" },
+        { sec: "3", num: "(5)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。ただし，不要な語句が１つあります。", en: "When I entered the hall, ( making / makes / was / a / Steven / speech ).", ans: "Steven was making a speech", hint: "不要な語: makes （私がホールに入った時「～していた」という過去進行形を使います）" },
+        { sec: "4", num: "(1)", ja: "日本語に合うように，下線部に適切な語句を補いなさい。\nこの頃，葉っぱが紅葉してきている。", en: "Leaves __________ red these days.", ans: "are becoming (または are turning)", hint: "「～になりかけている」という変化の途中を表す進行形を使います。" },
+        { sec: "4", num: "(2)", ja: "日本語に合うように，下線部に適切な語句を補いなさい。\n太陽は東から昇ります。", en: "The sun __________ in the east.", ans: "rises", hint: "変わることのない事実には現在形を使います。" },
+        { sec: "4", num: "(3)", ja: "日本語に合うように，下線部に適切な語句を補いなさい。\n私は彼の話を信じている。", en: "I __________ .", ans: "believe his story", hint: "believeは状態動詞なので、進行形にはなりません。" },
+        { sec: "4", num: "(4)", ja: "日本語に合うように，下線部に適切な語句を補いなさい。\n今朝起きたら，雨が降っていました。", en: "When I got up this morning, __________ .", ans: "it was raining", hint: "過去のある時点で行われていた動作には過去進行形を使います。" },
+        { sec: "4", num: "(5)", ja: "日本語に合うように，下線部に適切な語句を補いなさい。\n彼は車の運転中，音楽を聞いていた。", en: "He was listening to music while __________ .", ans: "he was driving", hint: "while (彼が運転している) 期間。過去のある期間の動作なので過去進行形を使います。" },
+        { sec: "5", num: "(1)", ja: "次の日本語を英語にしなさい。\n私は子どものころ，大阪に住んでいました。", en: "次の日本語を英語にしなさい。", ans: "I lived in Osaka when I was a child.", hint: "過去にある程度の期間同じ状態だったことを表すため過去形を使います。" },
+        { sec: "5", num: "(2)", ja: "次の日本語を英語にしなさい。\n佐々木さん(Ms. Sasaki)は今，駅であなたを待っている。", en: "次の日本語を英語にしなさい。", ans: "Ms. Sasaki is waiting for you at the station now.", hint: "今行われている動作なので現在進行形を使います。" },
+        { sec: "add1", num: "1", ja: "(　)内から適切なほうを選びなさい。\nLook! A lot of people ( wait / are waiting ) over there.", en: "Look! A lot of people ( wait / are waiting ) over there.", ans: "are waiting", hint: "今の動作を表しているので現在進行形を用います。" },
+        { sec: "add1", num: "2", ja: "(　)内から適切なほうを選びなさい。\nThe new bookstore ( opened / opens ) at ten every morning this week.", en: "The new bookstore ( opened / opens ) at ten every morning this week.", ans: "opens", hint: "every morning という習慣的・反復的動作なので現在形を用います。" },
+        { sec: "add1", num: "3", ja: "(　)内から適切なほうを選びなさい。\nMr. Johnson ( wants / wanted ) to be a pilot when he was a child.", en: "Mr. Johnson ( wants / wanted ) to be a pilot when he was a child.", ans: "wanted", hint: "when he was a child という過去の状態なので過去形を用います。" },
+        { sec: "add1", num: "4", ja: "(　)内から適切なほうを選びなさい。\nThey ( knew / were knowing ) each other.", en: "They ( knew / were knowing ) each other.", ans: "knew", hint: "knowは状態動詞なので進行形にしません。" },
+        { sec: "add1", num: "5", ja: "(　)内から適切なほうを選びなさい。\nShe cut her finger while she ( cooks / was cooking ) dinner.", en: "She cut her finger while she ( cooks / was cooking ) dinner.", ans: "was cooking", hint: "cutは過去形（不規則変化）です。「～している間に指を切った」という過去のある期間の動作なので過去進行形を用います。" },
+        { sec: "add2", num: "1", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nうちの犬はときどきこの川で泳ぐ。", en: "My dog (　　) (　　) in this river.", ans: "sometimes swims", hint: "頻度を表す副詞（sometimes）は一般動詞の前に置きます。" },
+        { sec: "add2", num: "2", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n彼女をそっとしておいてあげて。ソファーで眠っているんだ。", en: "Don't disturb her. She (　　) (　　) on the sofa.", ans: "is sleeping", hint: "今起こっていることなので現在進行形を用います。（disturb: じゃまをする）" },
+        { sec: "add2", num: "3", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nコロンブスは1492年にアメリカ大陸を発見した。", en: "Columbus (　　) the American continent in 1492.", ans: "discovered", hint: "過去の歴史的事実なので過去形を用います。（Columbus: コロンブス）" },
+        { sec: "add2", num: "4", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n有名な俳優がこの街に住んでいる。", en: "A famous actor (　　) (　　) this city.", ans: "lives in", hint: "現在の状態を表すので現在形を用います。" },
+        { sec: "add2", num: "5", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nマミはいつもそのミュージシャンの話をする。", en: "Mami (　　) (　　) about the musician.", ans: "always talks (または is always talking)", hint: "頻度を表す副詞（always）が必要です。「～ばかりしている」と解釈する場合は is always talking となります。" },
+        { sec: "add2", num: "6", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n私は夏になると，よくおじの家を訪ねた。", en: "I (　　) (　　) my uncle's house in summer.", ans: "often visited", hint: "過去の習慣的動作なので過去形と頻度を表す副詞（often）を用います。" },
+        { sec: "add2", num: "7", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n私が帰宅した時，トムは台所で料理をしていた。", en: "Tom (　　) (　　) in the kitchen when I came home.", ans: "was cooking", hint: "過去のある時点で進行中の動作なので過去進行形を用います。" },
+        { sec: "add2", num: "8", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n時は金なり。", en: "Time (　　) (　　).", ans: "is money", hint: "ことわざや変わることのない事実は現在形を用います。" },
+        { sec: "add2", num: "9", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nあなたは何を聞いているのですか。", en: "What (　　) you (　　) to?", ans: "are, listening", hint: "今行っている動作を聞いているので現在進行形の疑問文を用います。" },
+        { sec: "add2", num: "10", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nカナダでは英語とフランス語が話されている。", en: "They (　　) English and French in Canada.", ans: "speak", hint: "theyは「一般の人々」を表します。現在の事実なので現在形を用います。" },
+        { sec: "add3", num: "1", ja: "次の各文の(　)内の動詞を適切な形にして，英文を完成させなさい。", en: "I ( be ) very happy when I saw many falling stars.", ans: "was", hint: "saw（過去形）と時制を合わせます。（falling star: 流れ星）" },
+        { sec: "add3", num: "2", ja: "次の各文の(　)内の動詞を適切な形にして，英文を完成させなさい。", en: "Light ( travel ) faster than sound.", ans: "travels", hint: "変わることのない真理・事実を表すので現在形にします。" },
+        { sec: "add3", num: "3", ja: "次の各文の(　)内の動詞を適切な形にして，英文を完成させなさい。", en: "We ( eat ) lunch at the restaurant at that time last Sunday.", ans: "were eating", hint: "「先週の日曜日のその時」という過去の進行中の動作なので過去進行形にします。" },
+        { sec: "add3", num: "4", ja: "次の各文の(　)内の動詞を適切な形にして，英文を完成させなさい。", en: "Let's not go out. It ( rain ) hard now.", ans: "is raining", hint: "今（now）進行中の動作なので現在進行形にします。" },
+        { sec: "add3", num: "5", ja: "次の各文の(　)内の動詞を適切な形にして，英文を完成させなさい。", en: "Mr. Clark ( send ) a parcel to Boston yesterday.", ans: "sent", hint: "yesterday（昨日）という過去の出来事なので過去形にします。（parcel: 小包）" },
+        { sec: "add4", num: "1", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。ただし，下線部の動詞は適切な形にすること。\n私たちは昨日，とても疲れていたので，休憩した。", en: "( tired and / a rest / very / be / we / take ) yesterday.", ans: "We were very tired and took a rest", hint: "yesterday（昨日）の出来事なので、be動詞と一般動詞（take）を過去形にします。" },
+        { sec: "add4", num: "2", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。ただし，下線部の動詞は適切な形にすること。\n君が出かけている間に，マークが電話をかけてきたよ。", en: "( while / be / you / call / you / Mark ) out.", ans: "Mark called you while you were", hint: "過去の出来事（電話をかけてきた）と、過去のある期間（出かけていた状態）なので過去形を使います。" },
+        { sec: "add4", num: "3", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。ただし，下線部の動詞は適切な形にすること。\n私たちは今，彼女の指輪を探しています。", en: "( for / we / her / look / ring / now ).", ans: "We are looking for her ring now.", hint: "今（now）の動作なので現在進行形を使います。" },
+        { sec: "add4", num: "4", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。ただし，下線部の動詞は適切な形にすること。\n父は週末にはたいていゴルフをする。", en: "( on / my father / weekends / golf / usually / play ).", ans: "My father usually plays golf on weekends.", hint: "現在の習慣なので現在形。頻度を表す副詞usuallyは一般動詞の前に置きます。" },
+        { sec: "add4", num: "5", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。ただし，下線部の動詞は適切な形にすること。\n呼び鈴が鳴った時，私は着替えているところだった。", en: "I ( change / ring / when / clothes / the bell ).", ans: "was changing clothes when the bell rang.", hint: "「着替えていた（進行中）」と「鳴った（過去の出来事）」の使い分けに注意。" },
+        { sec: "add5", num: "1", ja: "次の英文を日本語に直しなさい。", en: "The boy came all the way from Australia.", ans: "その少年ははるばるオーストラリアからやって来た。", hint: "all the way: はるばる" },
+        { sec: "add5", num: "2", ja: "次の英文を日本語に直しなさい。", en: "The student was talking with his friends while he was on the way to school.", ans: "その生徒は学校に行く途中で友達と話していた。", hint: "on the way to ～: ～へ行く途中に" },
+        { sec: "add5", num: "3", ja: "次の英文を日本語に直しなさい。", en: "Lucy was studying Japanese history while she stayed in Japan.", ans: "ルーシーは日本に滞在している間、日本の歴史を勉強していた。", hint: "過去のある期間（日本に滞在していた間）に繰り返されていた動作。" },
+        { sec: "add5", num: "4", ja: "次の英文を日本語に直しなさい。", en: "The country has many small islands.", ans: "その国には多くの小さな島がある。", hint: "現在の状態を表しています。" },
+        { sec: "challenge", num: "1", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。\n冬の後に春が来る。", en: "次の日本語を英語に直しなさい。", ans: "Spring comes after winter.", hint: "変わることのない自然の摂理なので現在形を使います。" },
+        { sec: "challenge", num: "2", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。\n彼らは今，体育館でバスケットボールをしています。", en: "次の日本語を英語に直しなさい。", ans: "They are playing basketball in the gym now.", hint: "今の動作なので現在進行形を使います。" },
+        { sec: "challenge", num: "3", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。\nその少年はケーキを作っているところだった。", en: "次の日本語を英語に直しなさい。", ans: "The boy was making a cake.", hint: "過去の進行中の動作なので過去進行形を使います。" },
+        { sec: "miss", num: "1", ja: "ミスに注意！ 下線部に誤りがあるものを選び，訂正しなさい。\nMeg (a)was belonging (b)to a softball team when she (c)was a high school student.", en: "下線部に誤りがあるものを選び，訂正しなさい。", ans: "(a)was belonging を belonged に訂正", hint: "belong（所属している）は状態動詞なので、進行形にはできません。" }
+      ],
+      "Lesson 5 時制②": [
+        { sec: "1", num: "(1)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\n彼の娘は来年，看護師になります。", en: "His daughter (　　) (　　) a nurse next year.", ans: "will be", hint: "自然の成り行きを表す「単純未来」のwillを使います。" },
+        { sec: "1", num: "(2)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\n今夜は父が夕食を作る予定です。", en: "My father (　　) (　　) (　　) cook dinner tonight.", ans: "is going to", hint: "前から決まっている「予定・計画」を表すbe going toを使います。" },
+        { sec: "1", num: "(3)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\nボブ，急ぎなさい。学校に遅刻しますよ。", en: "Hurry up, Bob. You (　　) (　　) (　　) be late for school.", ans: "are going to", hint: "状況から判断した「近い未来の予測」を表すbe going toが適当です。" },
+        { sec: "1", num: "(4)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\n私は明日の今ごろ，大阪に向けて車を運転しているだろう。", en: "I (　　) (　　) (　　) to Osaka about this time tomorrow.", ans: "will be driving", hint: "未来のある時点で行われている動作なので「未来進行形(will be doing)」を使います。" },
+        { sec: "1", num: "(5)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\n私は息子に手伝ってくれるように頼むつもりです。", en: "I (　　) (　　) my son to help me.", ans: "will ask", hint: "その場で決めた主語の意志「意志未来」のwillを使います。" },
+        { sec: "1", num: "(6)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\n来年の今頃は，私はこの町で働いているでしょう。", en: "This time next year, I’ll (　　) (　　) in this city.", ans: "be working", hint: "未来のある時点の動作なので「未来進行形」を使います。" },
+        { sec: "2", num: "(1)", ja: "（　）内から適切なものを選びなさい。", en: "Call me when she ( come / comes / came ) here.", ans: "comes", hint: "whenなどの「時を表す副詞節」の中では、未来のことでも現在形を使います。" },
+        { sec: "2", num: "(2)", ja: "（　）内から適切なものを選びなさい。", en: "I ( will move / move / moved ) to Tokyo after I get married.", ans: "will move", hint: "主節（I 〜 to Tokyo）は未来のことなのでwillを使います。" },
+        { sec: "2", num: "(3)", ja: "（　）内から適切なものを選びなさい。", en: "If I meet Tom tomorrow, I ( tell / will tell / am telling ) him about it.", ans: "will tell", hint: "if節の中は現在形ですが、主節（I 〜 him about it）は未来の意志なのでwillを使います。" },
+        { sec: "2", num: "(4)", ja: "（　）内から適切なものを選びなさい。", en: "As soon as I ( receive / received / will receive ) the picture, I will send it to you.", ans: "receive", hint: "As soon as「～するとすぐに」は時を表す副詞節なので現在形を使います。" },
+        { sec: "2", num: "(5)", ja: "（　）内から適切なものを選びなさい。", en: "Do you know when she ( visits / visited / will visit ) Tokyo next time?", ans: "will visit", hint: "このwhenは「いつ〜するか」という名詞節を導くため、未来のことはwillを使います。" },
+        { sec: "2", num: "(6)", ja: "（　）内から適切なものを選びなさい。", en: "I'll be at home until he ( calls / will call / call ) me.", ans: "calls", hint: "until「〜するまでずっと」は時を表す副詞節なので、現在形（三単現のsに注意）を使います。" },
+        { sec: "3", num: "(1)", ja: "次の英文を日本語に直しなさい。", en: "He is recovering from the sickness.", ans: "彼は病気から回復しかけている。[または、回復しているところだ]", hint: "進行形は「変化している途中」を表すことができます。" },
+        { sec: "3", num: "(2)", ja: "次の英文を日本語に直しなさい。", en: "She is always reading comic books.", ans: "彼女はいつも漫画ばかり読んでいる。", hint: "alwaysを伴う進行形は「（いつも）〜してばかりいる」という繰り返される動作を表します。" },
+        { sec: "3", num: "(3)", ja: "次の英文を日本語に直しなさい。", en: "My favorite singer is coming to Japan this Sunday.", ans: "私のお気に入りの歌手が今週の日曜日に日本に来る予定だ。", hint: "現在進行形で「未来の予定・計画」を表すことができます。" },
+        { sec: "3", num: "(4)", ja: "次の英文を日本語に直しなさい。", en: "School starts next Thursday.", ans: "学校は来週の木曜日に始まる。", hint: "確定した未来の予定（変更の可能性が低い予定）は現在形で表すことができます。" },
+        { sec: "3", num: "(5)", ja: "次の英文を日本語に直しなさい。", en: "The baseball player is becoming popular in the U.S.", ans: "その野球選手はアメリカで人気が出始めている。", hint: "becomeの進行形は「〜になりかけている」という変化の途中を表します。" },
+        { sec: "3", num: "(6)", ja: "次の英文を日本語に直しなさい。", en: "The old tiger is dying.", ans: "その年老いたトラは死にかけている。", hint: "dieの進行形は「死にかけている」という意味になります。" },
+        { sec: "4", num: "(1)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。", en: "( is / he / pass / the entrance examination / going / to ).", ans: "He is going to pass the entrance examination.", hint: "be going to の形を作ります。" },
+        { sec: "4", num: "(2)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。", en: "( in / are / to / they / the concert / going ) the Tokyo Dome tomorrow?", ans: "Are they going to the concert in", hint: "be going to の疑問文の形を作ります。" },
+        { sec: "4", num: "(3)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。", en: "I ( finish / go out / after / will / I ) lunch.", ans: "will go out after I finish", hint: "after以下は時を表す副詞節なので現在形になります。" },
+        { sec: "4", num: "(4)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。", en: "( always / is / the / crying / child ).", ans: "The child is always crying.", hint: "always + 進行形で「いつも〜してばかりいる」を表します。" },
+        { sec: "4", num: "(5)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。", en: "( will / studying / my friend / be / with / I ) this afternoon.", ans: "I will be studying with my friend", hint: "will be ~ing で未来進行形を作ります。" },
+        { sec: "5", num: "(1)", ja: "「もし明日晴れたら」に続けて，自分の予定を英語で表現してみましょう。（解答例）", en: "If it is sunny tomorrow, I will __________ .", ans: "go shopping (など)", hint: "If節の中は現在形、主節にはwillを使います。外出して行うアクティビティを考えてみましょう。" },
+        { sec: "add1", num: "1", ja: "次の各文の(　)内の動詞を適切な形にしなさい。", en: "World War II ( end ) in 1945.", ans: "ended", hint: "in 1945（1945年に）という過去の事実なので過去形にします。（World War II: 第二次世界大戦）" },
+        { sec: "add1", num: "2", ja: "次の各文の(　)内の動詞を適切な形にしなさい。", en: "We will go on a picnic if it ( be ) fine tomorrow.", ans: "is", hint: "ifに導かれる「条件を表す副詞節」の中では、未来のことでも現在形を使います。" },
+        { sec: "add1", num: "3", ja: "次の各文の(　)内の動詞を適切な形にしなさい。", en: "She ( be ) eighteen next month.", ans: "will be", hint: "来月18歳になるという自然の成り行き（単純未来）なのでwillを使います。" },
+        { sec: "add1", num: "4", ja: "次の各文の(　)内の動詞を適切な形にしなさい。", en: "My father ( wash ) his car last Sunday.", ans: "washed", hint: "last Sunday（先週の日曜日）という過去の事実なので過去形にします。" },
+        { sec: "add1", num: "5", ja: "次の各文の(　)内の動詞を適切な形にしなさい。", en: "A year ( have ) twelve months.", ans: "has", hint: "「1年は12ヶ月である」という不変の事実なので現在形にします。" },
+        { sec: "add1", num: "6", ja: "次の各文の(　)内の動詞を適切な形にしなさい。", en: "I ( win ) the championship next year.", ans: "will win (または am going to win)", hint: "来年のこと（意志や予定）なので、will または am going to にします。" },
+        { sec: "add2", num: "1", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nおそらく，30年後には世界の人口の半分が都市部で生活しているだろう。", en: "Probably, half of the world’s population (　) (　) (　) in urban places in thirty years.", ans: "will be living", hint: "未来のある時点で進行中の動作なので未来進行形を用います。" },
+        { sec: "add2", num: "2", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n外は暗くなってきている。", en: "It (　) (　) dark outside.", ans: "is getting (または is becoming)", hint: "「〜になりつつある」という変化の途中を表す進行形を用います。" },
+        { sec: "add2", num: "3", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n東京にいらっしゃった時にはうちにお寄りください。", en: "Please drop in at my house when (　) (　) to Tokyo.", ans: "you come", hint: "whenに導かれる時を表す副詞節の中では現在形を使います。（drop in at: 立ち寄る）" },
+        { sec: "add2", num: "4", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nサッカーの試合は今夜７時に始まる。", en: "The soccer game (　) (　) seven tonight.", ans: "starts at", hint: "確定した未来の予定は現在形で表すことができます。" },
+        { sec: "add2", num: "5", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n彼女はいつも間違ってばかりいる。", en: "She is (　) (　) mistakes.", ans: "always making", hint: "always + 進行形で「いつも〜してばかりいる」という繰り返される動作（少し非難のニュアンス）を表します。" },
+        { sec: "add2", num: "6", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n私たちは今夜，その映画を見る予定だ。", en: "We (　) (　) (　) see the movie tonight.", ans: "are going to", hint: "前々から決まっている予定なので be going to を用います。" },
+        { sec: "add2", num: "7", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nいい写真を撮ったらすぐにメールで送ってください。", en: "As soon as you (　) a nice picture, please (　) it by email.", ans: "take, send", hint: "As soon as「〜するとすぐに」は時を表す副詞節なので現在形を用います。" },
+        { sec: "add3", num: "1", ja: "(　)内から適切なほうを選びなさい。", en: "If a war ( will break / breaks ) out, what will you do?", ans: "breaks", hint: "条件を表す副詞節の中なので現在形を用います。（break out: 起こる）" },
+        { sec: "add3", num: "2", ja: "(　)内から適切なほうを選びなさい。", en: "I ( will go / go ) fishing in the lake tomorrow.", ans: "will go", hint: "明日の予定・意志なので未来形を用います。" },
+        { sec: "add3", num: "3", ja: "(　)内から適切なほうを選びなさい。", en: "The children ( was visiting / will be visiting ) the mayor tomorrow morning.", ans: "will be visiting", hint: "明日の朝という未来の予定なので未来進行形を用います。（mayor: 市長）" },
+        { sec: "add3", num: "4", ja: "(　)内から適切なほうを選びなさい。", en: "I'll take an umbrella with me in case it ( will rain / rains ).", ans: "rains", hint: "in case ～「～するといけないから（～する場合に備えて）」は条件を表す副詞節を導くため、現在形を用います。" },
+        { sec: "add3", num: "5", ja: "(　)内から適切なほうを選びなさい。", en: "The shop ( will close / closes ) at eight these days.", ans: "closes", hint: "these days（最近）の現在の習慣なので現在形を用います。" },
+        { sec: "add3", num: "6", ja: "(　)内から適切なほうを選びなさい。", en: "I ( will do / do ) my best on the next exam.", ans: "will do", hint: "「次のテストでは〜するぞ」という主語の意志を表すためwillを用います。" },
+        { sec: "add3", num: "7", ja: "(　)内から適切なほうを選びなさい。", en: "Nobody knows when he ( will return / returns ).", ans: "will return", hint: "「いつ戻るのか」という名詞節の中では、未来のことは未来形を用います。" },
+        { sec: "add3", num: "8", ja: "(　)内から適切なほうを選びなさい。", en: "Until he apologizes, we ( will not forgive / don't forgive ) him.", ans: "will not forgive", hint: "主節「私たちは許さないだろう」は未来の意志や予測なのでwillを用います。（forgive: 許す）" },
+        { sec: "add4", num: "1", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\nアメリカで何を勉強するつもりですか。", en: "( are / what / to / you / study / going ) in the US?", ans: "What are you going to study", hint: "be going to の疑問文を作ります。" },
+        { sec: "add4", num: "2", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\nその飛行機は15分後に離陸します。", en: "( off / the airplane / in / is / fifteen minutes / taking ).", ans: "The airplane is taking off in fifteen minutes.", hint: "進行形で確定した未来の予定を表します。（in 15 minutes: 15分後に、take off: 離陸する）" },
+        { sec: "add4", num: "3", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\nビルは将来パイロットになるつもりだ。", en: "( the future / be / a pilot / will / Bill / in ).", ans: "Bill will be a pilot in the future.", hint: "willを使って未来への予測や意志を表します。" },
+        { sec: "add4", num: "4", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\n私は明日，家族とキャンプをすることになっている。", en: "( be / with / camping / my family / will / I ) tomorrow.", ans: "I will be camping with my family", hint: "未来進行形で確定している未来の予定を表します。（camp: キャンプをする）" },
+        { sec: "add4", num: "5", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\nその番組が始まる前には，宿題を終えるつもりだ。", en: "I ( my homework / will / begins / finish / the program / before ).", ans: "will finish my homework before the program begins.", hint: "before以下は時を表す副詞節なので現在形になります。" },
+        { sec: "add5", num: "1", ja: "次の英文を日本語に直しなさい。", en: "She will be a good violinist.", ans: "彼女は良いバイオリニストになるだろう。", hint: "単純未来による予測を表しています。" },
+        { sec: "add5", num: "2", ja: "次の英文を日本語に直しなさい。", en: "Can I watch TV after I finish dinner?", ans: "夕食を食べ終わった後にテレビを見てもいいですか。", hint: "afterに導かれる副詞節内は現在形になっています。" },
+        { sec: "add5", num: "3", ja: "次の英文を日本語に直しなさい。", en: "The President is going to make a speech this evening.", ans: "大統領は今晩演説をする予定だ。", hint: "be going to は前から予定していることを表します。" },
+        { sec: "add5", num: "4", ja: "次の英文を日本語に直しなさい。", en: "The price of rice is rising.", ans: "米の価格が上がってきている。", hint: "進行形で「変化している途中」を表します。（price: 値段）" },
+        { sec: "challenge", num: "1", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。\n私は明日，彼女を訪ねる予定です。", en: "次の日本語を英語に直しなさい。", ans: "I am going to visit her tomorrow. (または I will visit her tomorrow. / I am visiting her tomorrow.)", hint: "予定・計画なので be going to、または確定した予定なら現在進行形を用います。" },
+        { sec: "challenge", num: "2", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。\nお父さんが戻って来るまでに，私はその仕事を終えるでしょう。(by the time ～)", en: "次の日本語を英語に直しなさい。", ans: "I will finish the work by the time my father comes back.", hint: "「～するまでに」は by the time を使います。時の副詞節内は現在形にします。" },
+        { sec: "challenge", num: "3", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。\nあなたがそこに着く時には，日が沈みかけているでしょう。", en: "次の日本語を英語に直しなさい。", ans: "The sun will be setting when you get there.", hint: "未来のある時点で進行中の動作なので未来進行形（will be -ing）を用います。" },
+        { sec: "miss", num: "1", ja: "ミスに注意！ 下線部に誤りがあるものを選び，訂正しなさい。\n(a)I'll be (b)at home the next time she (c)will come.", en: "下線部に誤りがあるものを選び，訂正しなさい。", ans: "(c)will come を comes に訂正", hint: "the next time「次に～するときには」は時を表す副詞節を導くため、未来のことでも現在形を用います。" }
+      ],
+      "Lesson 6 完了形①": [
+        { sec: "1", num: "(1)", ja: "次の英文を日本語に直しなさい。", en: "The welcome party has just started.", ans: "歓迎会はちょうど始まったところだ。", hint: "完了・結果を表しています。" },
+        { sec: "1", num: "(2)", ja: "次の英文を日本語に直しなさい。", en: "I've never seen such a strange animal.", ans: "私は今までそのような奇妙な動物を見たことがない。", hint: "経験を表しています。" },
+        { sec: "1", num: "(3)", ja: "次の英文を日本語に直しなさい。", en: "Ken and Jenny have known each other since last year.", ans: "ケンとジェニーは去年からずっと知り合いだ。", hint: "状態の継続を表しています。" },
+        { sec: "1", num: "(4)", ja: "次の英文を日本語に直しなさい。", en: "I haven't finished reading the magazine yet.", ans: "私はまだその雑誌を読み終えていない。", hint: "完了・結果を表しています。" },
+        { sec: "1", num: "(5)", ja: "次の英文を日本語に直しなさい。", en: "How long have you wanted to be a pilot?", ans: "あなたはどのくらいの間パイロットになりたいと思っていますか。", hint: "状態の継続を表しています。" },
+        { sec: "1", num: "(6)", ja: "次の英文を日本語に直しなさい。", en: "Mayu has been to Singapore many times.", ans: "マユは何度もシンガポールに行ったことがある。", hint: "経験を表しています。" },
+        { sec: "2", num: "(1)", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n昨夜からずっと雨が降っている。", en: "It (　　) (　　) (　　) since last night.", ans: "has been raining", hint: "過去から現在までの「動作の継続」は現在完了進行形を使います。" },
+        { sec: "2", num: "(2)", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nその市バスは今まで一度も遅れたことがない。", en: "The city bus (　　) (　　) (　　) late.", ans: "has never been", hint: "「経験」を表す現在完了形。be lateの過去分詞を使います。" },
+        { sec: "2", num: "(3)", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n彼女は自分の部屋で今朝からずっと勉強し続けている。", en: "She (　　) (　　) (　　) in her room since this morning.", ans: "has been studying", hint: "現在完了進行形を使います。" },
+        { sec: "2", num: "(4)", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n私は５年間ずっと京都で暮らしています。", en: "I (　　) (　　) in Kyoto (　　) five years.", ans: "have lived, for", hint: "状態の継続。期間を表す語句にはforを使います。" },
+        { sec: "2", num: "(5)", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nその電車はすでに駅を出てしまった。", en: "The train (　　) (　　) (　　) the station.", ans: "has already left", hint: "完了・結果。alreadyをhaveと過去分詞の間に置きます。" },
+        { sec: "3", num: "(1)", ja: "次の英文が間違っている場合は、正しい英文に直しなさい。（正しい場合は「○」と答えなさい）", en: "I have visited Nagasaki last year.", ans: "I visited Nagasaki last year.", hint: "last yearなどの「現在と切り離された過去を表す語句」は現在完了形とは一緒に使えません。" },
+        { sec: "3", num: "(2)", ja: "次の英文が間違っている場合は、正しい英文に直しなさい。（正しい場合は「○」と答えなさい）", en: "My father has been tired lately.", ans: "○ (My father has been tired lately.)", hint: "lately「最近」は現在完了形と一緒に使えます。" },
+        { sec: "3", num: "(3)", ja: "次の英文が間違っている場合は、正しい英文に直しなさい。（正しい場合は「○」と答えなさい）", en: "Where was Mr. Tamura since yesterday?", ans: "Where has Mr. Tamura been since yesterday?", hint: "since yesterday「昨日からずっと」という継続を表すので、現在完了形にします。" },
+        { sec: "3", num: "(4)", ja: "次の英文が間違っている場合は、正しい英文に直しなさい。（正しい場合は「○」と答えなさい）", en: "Have you lived in Brazil when you were a child?", ans: "Did you live in Brazil when you were a child?", hint: "when you were a childは過去の時点を表すので、過去形を使います。" },
+        { sec: "3", num: "(5)", ja: "次の英文が間違っている場合は、正しい英文に直しなさい。（正しい場合は「○」と答えなさい）", en: "Internet shopping has been popular recently.", ans: "○ (Internet shopping has been popular recently.)", hint: "recently「最近」は現在完了形と一緒に使えます。" },
+        { sec: "3", num: "(6)", ja: "次の英文が間違っている場合は、正しい英文に直しなさい。（正しい場合は「○」と答えなさい）", en: "I didn't know that. When have you got the information?", ans: "When did you get the information?", hint: "When（いつ〜したか）は明確な過去を尋ねるので、過去形を使います。" },
+        { sec: "3", num: "(7)", ja: "次の英文が間違っている場合は、正しい英文に直しなさい。（正しい場合は「○」と答えなさい）", en: "The restaurant has been closed since last month.", ans: "○ (The restaurant has been closed since last month.)", hint: "since last month「先月からずっと」は継続を表します。" },
+        { sec: "4", num: "(1)", ja: "日本語に合うように，下線部に適切な語句を補いなさい。\n私はちょうど駅に到着したところです。", en: "__________ at the station.", ans: "I have just arrived", hint: "完了を表す現在完了形に、justを挟みます。" },
+        { sec: "4", num: "(2)", ja: "日本語に合うように，下線部に適切な語句を補いなさい。\n彼女が長野へ引っ越してから，３年が過ぎました。", en: "Three years __________ she moved to Nagano.", ans: "have passed since", hint: "「～してから○年経った」の表現です。" },
+        { sec: "4", num: "(3)", ja: "日本語に合うように，下線部に適切な語句を補いなさい。\nメアリーは電話で１時間以上ずっとボブ(Bob)と話し続けている。", en: "Mary __________ on the phone for more than one hour.", ans: "has been talking with Bob", hint: "動作の継続なので現在完了進行形を用います。" },
+        { sec: "4", num: "(4)", ja: "日本語に合うように，下線部に適切な語句を補いなさい。\n彼は忙しかったので，先週その部屋を掃除しなかった。", en: "He __________ last week because he was busy.", ans: "didn't clean the room", hint: "last weekがあるので過去形になります。" },
+        { sec: "5", num: "(1)", ja: "自分がこれまで訪れたことがある場所について英語で表現してみましょう。（解答例）", en: "I have visited [been to] __________ .", ans: "Kyoto twice. (など)", hint: "onceやtwiceなど、回数を表す語句も使ってみましょう。" },
+        { sec: "add1", num: "1", ja: "次の各文を，( )内の指示に従って，完了形を用いて書きかえなさい。\nShe likes this stuffed bear. (「子どもの頃から」という語句を加えて)", en: "書きかえなさい。", ans: "She has liked this stuffed bear since she was a child.", hint: "過去から現在までの状態の継続を表すため現在完了形（has liked）を用います。（stuffed bear: クマのぬいぐるみ）" },
+        { sec: "add1", num: "2", ja: "次の各文を，( )内の指示に従って，完了形を用いて書きかえなさい。\nJim climbed the mountain two years ago. (下線部(two years ago)をtwiceにかえて)", en: "書きかえなさい。", ans: "Jim has climbed the mountain twice.", hint: "twice（2回）という経験を表す現在完了形に書き換えます。" },
+        { sec: "add1", num: "3", ja: "次の各文を，( )内の指示に従って，完了形を用いて書きかえなさい。\nAnn wrote the report. (justを加えて「ちょうど～したところだ」という文に)", en: "書きかえなさい。", ans: "Ann has just written the report.", hint: "完了を表す現在完了形に書き換え、have/hasと過去分詞の間にjustを置きます。" },
+        { sec: "add1", num: "4", ja: "次の各文を，( )内の指示に従って，完了形を用いて書きかえなさい。\nI saw such beautiful pictures. (「今まで一度も～したことがない」という文に)", en: "書きかえなさい。", ans: "I have never seen such beautiful pictures.", hint: "経験の否定を表すため never を用いて現在完了形に書き換えます。" },
+        { sec: "add1", num: "5", ja: "次の各文を，( )内の指示に従って，完了形を用いて書きかえなさい。\nMr. Wood has owned this farm for fifteen years. (下線部(for fifteen years)が答えの中心となる疑問文に)", en: "書きかえなさい。", ans: "How long has Mr. Wood owned this farm?", hint: "期間をたずねるため How long を文頭に置いた現在完了形の疑問文を作ります。" },
+        { sec: "add2", num: "1", ja: "(　)内から適切なほうを選びなさい。", en: "Jeff looks tired. He has ( swum / been swimming ) for two hours.", ans: "been swimming", hint: "2時間ずっと泳ぎ続けているという「動作の継続」なので現在完了進行形を選びます。" },
+        { sec: "add2", num: "2", ja: "(　)内から適切なほうを選びなさい。", en: "\"When ( did you buy / have you bought ) the bike?\" \"Last Sunday.\"", ans: "did you buy", hint: "Whenは過去の1点をたずねるので、過去形を用います。答えの Last Sunday も過去を表しています。" },
+        { sec: "add2", num: "3", ja: "(　)内から適切なほうを選びなさい。", en: "\"Do you know Ryan?\" \"Yes. We ( have been / are ) good friends for a long time.\"", ans: "have been", hint: "for a long time（長い間）という状態の継続を表すので現在完了形を選びます。" },
+        { sec: "add2", num: "4", ja: "(　)内から適切なほうを選びなさい。", en: "I ( haven't seen / didn't see ) Mike last week.", ans: "didn't see", hint: "last week（先週）という過去を表す語句があるので過去形を選びます。" },
+        { sec: "add2", num: "5", ja: "(　)内から適切なほうを選びなさい。", en: "I'm sorry. I ( haven't / didn't ) finished my work yet.", ans: "haven't", hint: "yet（まだ）があるので、完了の否定を表す現在完了形を選びます。" },
+        { sec: "add2", num: "6", ja: "(　)内から適切なほうを選びなさい。", en: "I ( have stayed / stayed ) at a seaside hotel in Kobe yesterday.", ans: "stayed", hint: "yesterday（昨日）という過去を表す語句があるので過去形を選びます。" },
+        { sec: "add3", num: "1", ja: "日本語に合うように，( )に適切な語を入れなさい。\n夏が来た。", en: "Summer (　) (　).", ans: "has come", hint: "「夏が来て、（今も夏だ）」という完了・結果を表す現在完了形を用います。" },
+        { sec: "add3", num: "2", ja: "日本語に合うように，( )に適切な語を入れなさい。\nモリス氏は高校生のころから野球選手のサインを集めている。", en: "Mr. Morris (　) (　) (　) baseball players’ autographs (　) he was a high school student.", ans: "has been collecting, since", hint: "過去から現在までの動作の継続なので現在完了進行形を用います。（autograph: サイン）" },
+        { sec: "add3", num: "3", ja: "日本語に合うように，( )に適切な語を入れなさい。\n最近雨がよく降る。", en: "We (　) (　) a lot of rain lately.", ans: "have had (または have seen)", hint: "lately（最近）は現在完了形と共に用いることが多い語です。" },
+        { sec: "add3", num: "4", ja: "日本語に合うように，( )に適切な語を入れなさい。\n今までにイタリアに行ったことはありますか。", en: "(　) you ever (　) (　) Italy?", ans: "Have, been to", hint: "経験をたずねる have you ever been to ~ の形を用います。" },
+        { sec: "add3", num: "5", ja: "日本語に合うように，( )に適切な語を入れなさい。\nそのレストランはまだ開いていない。", en: "The restaurant (　) (　) yet.", ans: "hasn't opened", hint: "完了の否定を表す現在完了形を用います。" },
+        { sec: "add3", num: "6", ja: "日本語に合うように，( )に適切な語を入れなさい。\nベスは10年間眼鏡をかけている。", en: "Beth (　) (　) glasses for ten years.", ans: "has worn", hint: "現在完了形を用いて「10年間ずっとかけている（状態の継続）」を表します。（glasses: 眼鏡）" },
+        { sec: "add4", num: "1", ja: "各組の文がほぼ同じ意味になるように，( )に適切な語を入れなさい。\nJack is a popular singer. He became popular three years ago.", en: "Jack (　) (　) a popular singer (　) three years.", ans: "has been, for", hint: "「3年前からずっと人気がある」という状態の継続を表す現在完了形に書き換えます。" },
+        { sec: "add4", num: "2", ja: "各組の文がほぼ同じ意味になるように，( )に適切な語を入れなさい。\nLinda is eating sushi for the first time.", en: "Linda (　) never (　) sushi before.", ans: "has, eaten", hint: "「初めて食べる」＝「以前に一度も食べたことがない」という経験の否定の表現に書き換えます。" },
+        { sec: "add4", num: "3", ja: "各組の文がほぼ同じ意味になるように，( )に適切な語を入れなさい。\nI lost my wallet and I don't have it now.", en: "I (　) (　) my wallet.", ans: "have lost", hint: "「なくしてしまって、今もない」という過去の出来事の結果を表す現在完了形に書き換えます。（wallet: 財布）" },
+        { sec: "add4", num: "4", ja: "各組の文がほぼ同じ意味になるように，( )に適切な語を入れなさい。\nMr. Miller went to Los Angeles. He is not in Japan now.", en: "Mr. Miller (　) (　) to Los Angeles.", ans: "has gone", hint: "「～に行ってしまった（今はここにいない）」という結果を表す現在完了形（have gone to）に書き換えます。" },
+        { sec: "add4", num: "5", ja: "各組の文がほぼ同じ意味になるように，( )に適切な語を入れなさい。\nMary came to Nara last year. She lives here now.", en: "Mary (　) (　) in Nara (　) last year.", ans: "has lived, since", hint: "「昨年からずっと奈良に住んでいる」という状態の継続を表す現在完了形に書き換えます。" },
+        { sec: "add4", num: "6", ja: "各組の文がほぼ同じ意味になるように，( )に適切な語を入れなさい。\nMy mother started cooking an hour ago. She is still cooking.", en: "My mother (　) (　) (　) for an hour.", ans: "has been cooking", hint: "「1時間前から料理し続けている」という動作の継続を表す現在完了進行形に書き換えます。（cookは動作動詞）" },
+        { sec: "add5", num: "1", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\nピーターは昨日からずっとこの問題を考えている。", en: "Peter ( of / since / has / thinking / this problem / been ) yesterday.", ans: "has been thinking of this problem since", hint: "「～について考え続けている」という動作の継続を表す現在完了進行形を用います。thinkは「（意志を持って）考える」という意味のときは進行形にできます。" },
+        { sec: "add5", num: "2", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\nこんな汚れた海は一度も見たことがない。", en: "I ( such / seen / never / dirty / have / sea / a ).", ans: "have never seen such a dirty sea", hint: "「一度も見たことがない」という経験の否定を表す現在完了形を用います。（dirty: 汚れた）" },
+        { sec: "add5", num: "3", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\nもうケイトへの招待状は送ってしまったよ。", en: "( I / sent / an invitation card / already / to / have / Kate ).", ans: "I have already sent an invitation card to Kate.", hint: "完了・結果を表す現在完了形を用います。alreadyの位置に注意。（invitation card: 招待状）" },
+        { sec: "add5", num: "4", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\n母は木曜日から入院している。", en: "( hospital / in / has / been / Thursday / my mother / since ).", ans: "My mother has been in hospital since Thursday.", hint: "状態の継続を表す現在完了形を用います。「入院している」は be in hospital です。" },
+        { sec: "challenge", num: "1", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。ただし，完了形を使うこと。\n私はパンダを３回見たことがある。", en: "次の日本語を英語に直しなさい。", ans: "I have seen a panda three times.", hint: "経験を表す現在完了形を用います。" },
+        { sec: "challenge", num: "2", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。ただし，完了形を使うこと。\nもう宿題は終わったの？", en: "次の日本語を英語に直しなさい。", ans: "Have you finished your homework yet?", hint: "完了をたずねる現在完了形の疑問文を用います。" },
+        { sec: "challenge", num: "3", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。ただし，完了形を使うこと。\n彼と知り合ってどのくらいになるの？", en: "次の日本語を英語に直しなさい。", ans: "How long have you known him?", hint: "期間をたずねる現在完了形の疑問文（How long...）を用います。" },
+        { sec: "miss", num: "1", ja: "ミスに注意！ 下線部に誤りがあるものを選び，訂正しなさい。\nHer husband (a)is (b)dead (c)for five years.", en: "下線部に誤りがあるものを選び，訂正しなさい。", ans: "(a)is を has been に訂正", hint: "for five years（5年間ずっと）という期間があるので、現在形ではなく現在完了形を用います。" }
+      ],
+      "Lesson 7 完了形②": [
+        { sec: "1", num: "(1)", ja: "日本語に合うように，英文を完成させなさい。\n私が謝るまで，彼女はずっと私に腹を立てていた。", en: "She __________ angry with me until I apologized to her.", ans: "had been", hint: "過去のある時点までの「状態の継続」なので過去完了形を使います。" },
+        { sec: "1", num: "(2)", ja: "日本語に合うように，英文を完成させなさい。\n彼女が私に電話をくれた時，私はちょうど帰宅したところだった。", en: "When she called me, I __________ home.", ans: "had just returned (または had just got)", hint: "過去のある時点までの「完了」なので過去完了形を使います。" },
+        { sec: "1", num: "(3)", ja: "日本語に合うように，英文を完成させなさい。\n校長先生とは，学校のパーティーでお話しするまで一度もお会いしたことがありませんでした。", en: "I __________ the principal until I spoke with him at the school party.", ans: "had never met (または had never seen)", hint: "過去のある時点までの「経験」なので過去完了形を使います。" },
+        { sec: "1", num: "(4)", ja: "日本語に合うように，英文を完成させなさい。\n彼女は15歳になるまで，ずっとカナダに住んでいた。", en: "She __________ in Canada until she turned fifteen.", ans: "had lived", hint: "過去のある時点までの「状態の継続」なので過去完了形を使います。" },
+        { sec: "2", num: "(1)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。", en: "Before I introduced him to Lisa, ( her / already / with / talked / he / had ).", ans: "he had already talked with her", hint: "大過去（紹介するより前に話した）の表現を作ります。" },
+        { sec: "2", num: "(2)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。", en: "Mao ( one hour / sleeping / had / for / been ) when her mother came in her room.", ans: "had been sleeping for one hour", hint: "過去のある時点までの「動作の継続」は過去完了進行形を使います。" },
+        { sec: "2", num: "(3)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。", en: "Takashi ( until / done / never / volunteer work / had ) he entered high school.", ans: "had never done volunteer work until", hint: "過去のある時点までの経験の否定を表します。" },
+        { sec: "2", num: "(4)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。", en: "Shohei ( driving / three hours / had / for / been ) when his smartphone rang.", ans: "had been driving for three hours", hint: "過去のある時点までの動作の継続を表します。" },
+        { sec: "2", num: "(5)", ja: "（　）内の語句を並べかえて，英文を完成させなさい。", en: "( it / before / stopped / had / raining ) you arrived at the station?", ans: "Had it stopped raining before", hint: "過去完了形の疑問文を作ります。" },
+        { sec: "3", num: "(1)", ja: "（　）内から適切なものを選びなさい。", en: "You ( receive / will have received / have received ) the letter by tomorrow.", ans: "will have received", hint: "by tomorrow「明日までに」という未来の時点を表す語句があるので未来完了形を使います。" },
+        { sec: "3", num: "(2)", ja: "（　）内から適切なものを選びなさい。", en: "I remembered I ( see / have seen / had seen ) the woman in the train a week before.", ans: "had seen", hint: "思い出した（過去）よりも前に見た（大過去）ので、過去完了形を使います。" },
+        { sec: "3", num: "(3)", ja: "（　）内から適切なものを選びなさい。", en: "I ( looked / have been looking / had been looking ) for you for one hour when you appeared.", ans: "had been looking", hint: "あなたが現れた（過去）までの動作の継続なので、過去完了進行形を使います。" },
+        { sec: "3", num: "(4)", ja: "（　）内から適切なものを選びなさい。", en: "I ( have read / had read / will have read ) the book five times if I read it one more time.", ans: "will have read", hint: "もう一度読めば（条件）、未来の時点で5回読んだことになる（未来の経験）ので未来完了形を使います。" },
+        { sec: "3", num: "(5)", ja: "（　）内から適切なものを選びなさい。", en: "We talked about the movie which we ( see / have seen / had seen ) before.", ans: "had seen", hint: "映画について話した（過去）よりも前に観た（大過去）ので、過去完了形を使います。" },
+        { sec: "4", num: "(1)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\n母が帰宅するまでに，私は宿題を終えてしまっているだろう。", en: "I (　　) (　　) (　　) my homework by the time my mother comes back.", ans: "will have finished", hint: "未来のある時点での完了なので未来完了形を使います。" },
+        { sec: "4", num: "(2)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\n私は来年で，教師になって3年になる。", en: "I (　　) (　　) (　　) a teacher (　　) three years next year.", ans: "will have been, for", hint: "未来のある時点までの状態の継続なので未来完了形を使います。" },
+        { sec: "4", num: "(3)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\n私は彼がその大会で優勝していたことを知っていた。", en: "I knew that he (　　) (　　) first prize in the competition.", ans: "had won", hint: "知っていた（過去）よりも前に優勝した（大過去）ので、過去完了形を使います。" },
+        { sec: "4", num: "(4)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\nもう一度行くと，あなたはその動物園を何回訪れることになりますか。", en: "How many times (　　) you (　　) (　　) the zoo if you go there again?", ans: "will, have visited", hint: "未来のある時点までの経験を尋ねる疑問文なので、未来完了形を使います。" },
+        { sec: "4", num: "(5)", ja: "日本語に合うように，（　）に適切な語を入れなさい。\n昨日まで１週間，彼女は病気で寝ていました。", en: "She (　　) (　　) ill in bed (　　) a week until yesterday.", ans: "had been, for", hint: "昨日（過去）までの状態の継続なので過去完了形を使います。" },
+        { sec: "5", num: "(1)", ja: "次の日本語を英語にしなさい。\n私が帰宅するまでに，ビリー(Billy)はすでに夕食を終えてしまっているだろう。", en: "次の日本語を英語にしなさい。", ans: "Billy will have already finished dinner by the time I return home.", hint: "未来のある時点までの完了を表すため、未来完了形を使います。" },
+        { sec: "5", num: "(2)", ja: "次の日本語を英語にしなさい。\n彼らは来月で知り合って5年になる。", en: "次の日本語を英語にしなさい。", ans: "They will have known each other for five years next month.", hint: "未来のある時点までの状態の継続を表すため、未来完了形を使います。" },
+        { sec: "add1", num: "1", ja: "次の各文の( )内の語句を適切な時制の完了形にしなさい。", en: "When he reached the building, the conference ( already start ).", ans: "had already started", hint: "着いた（過去）時に、すでに始まっていた（大過去／過去完了形）ことを表します。（conference: 会議）" },
+        { sec: "add1", num: "2", ja: "次の各文の( )内の語句を適切な時制の完了形にしなさい。", en: "They ( use ) this table for 30 years next month.", ans: "will have used", hint: "来月で30年間になるという「未来のある時点までの継続」を表す未来完了形を用います。" },
+        { sec: "add1", num: "3", ja: "次の各文の( )内の語句を適切な時制の完了形にしなさい。", en: "Mayu ( live ) in Nagano since she was born.", ans: "has lived (または has been living)", hint: "生まれた時から現在までの継続を表す現在完了形を用います。" },
+        { sec: "add1", num: "4", ja: "次の各文の( )内の語句を適切な時制の完了形にしなさい。", en: "I ( finish ) reading this book by this time tomorrow.", ans: "will have finished", hint: "明日の今頃までにという「未来のある時点までの完了」を表す未来完了形を用います。" },
+        { sec: "add1", num: "5", ja: "次の各文の( )内の語句を適切な時制の完了形にしなさい。", en: "I recognized the boy immediately. I ( meet ) him once.", ans: "had met", hint: "わかった（過去）より前に、かつて会ったことがある（経験）という過去完了形を用います。（recognize: 誰かわかる、immediately: 直ちに）" },
+        { sec: "add2", num: "1", ja: "日本語に合うように，( )に適切な語を入れなさい。\n彼が来た時，私たちは何時間もトランプをしていた。", en: "We (　) (　) (　) cards for many hours when he came.", ans: "had been playing", hint: "過去のある時点までの動作の継続なので過去完了進行形を用います。（play cards: トランプをする）" },
+        { sec: "add2", num: "2", ja: "日本語に合うように，( )に適切な語を入れなさい。\nもう一度行くと，私はそのテーマパークに10回行ったことになる。", en: "I (　) (　) (　) to the theme park ten times if I go there again.", ans: "will have been", hint: "未来の経験を表す未来完了形を用います。（theme park: テーマパーク）" },
+        { sec: "add2", num: "3", ja: "日本語に合うように，( )に適切な語を入れなさい。\nジャックがシカゴに引っ越したと聞いたかい。", en: "Did you hear that Jack (　) (　) to Chicago?", ans: "had moved", hint: "聞いた（過去）より前に引っ越した（大過去）ので過去完了形を用います。（Chicago: シカゴ）" },
+        { sec: "add2", num: "4", ja: "日本語に合うように，( )に適切な語を入れなさい。\n彼は名古屋に行くまで，太平洋を見たことがなかった。", en: "He (　) never (　) the Pacific Ocean until he went to Nagoya.", ans: "had, seen", hint: "過去のある時点までの経験の否定を表すため過去完了形を用います。（the Pacific Ocean: 太平洋）" },
+        { sec: "add2", num: "5", ja: "日本語に合うように，( )に適切な語を入れなさい。\n今年の終わりには，カナダに住んで20年になります。", en: "By the end of this year I (　) (　) (　) living in Canada for twenty years.", ans: "will have been", hint: "未来のある時点までの状態（または進行中の動作）の継続を表す未来完了形を用います。" },
+        { sec: "add3", num: "1", ja: "文中の誤りがある部分に下線を引き，正しい語句を書きなさい。", en: "Kevin has belonged to a soccer team until he got injured.", ans: "has belonged を had belonged に訂正", hint: "怪我をした（過去）までの継続を表すので過去完了形にする必要があります。" },
+        { sec: "add3", num: "2", ja: "文中の誤りがある部分に下線を引き，正しい語句を書きなさい。", en: "They had been knowing each other for many years when they were in the same class.", ans: "had been knowing を had known に訂正", hint: "knowは状態動詞なので、進行形にはしません。" },
+        { sec: "add3", num: "3", ja: "文中の誤りがある部分に下線を引き，正しい語句を書きなさい。", en: "I have seen a koala three times if I see it again.", ans: "have seen を will have seen に訂正", hint: "「もう一度見たら～になる」という未来の経験を表すので未来完了形を用います。" },
+        { sec: "add3", num: "4", ja: "文中の誤りがある部分に下線を引き，正しい語句を書きなさい。", en: "Please call me at 1:00 p.m. I have finished lunch by that time.", ans: "have finished を will have finished に訂正", hint: "「その時（未来）までには」という未来の完了を表すので未来完了形を用います。" },
+        { sec: "add4", num: "1", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\nミカは，母親が10年前に買ってくれた靴をパーティーに履いていった。", en: "Mika wore the shoes which ( her / bought / her / had / mother / for ) ten years ago to the party.", ans: "her mother had bought for her", hint: "履いていった（過去）より前に買った（大過去）ので過去完了形を用います。" },
+        { sec: "add4", num: "2", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\n私たちは次の夏で５年間シドニーにいることになる。", en: "We ( Sydney / will / in / been / five years / have / for ) next summer.", ans: "will have been in Sydney for five years", hint: "未来の継続を表す未来完了形を用います。（Sydney: シドニー）" },
+        { sec: "add4", num: "3", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\n昨日，私はジェーンがその試験に受かったと知った。", en: "Yesterday I ( exam / Jane / that / passed / knew / had / the ).", ans: "knew that Jane had passed the exam.", hint: "知った（過去）より前に受かっていた（大過去）ので過去完了形を用います。" },
+        { sec: "add4", num: "4", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\n彼が現れた時，私はそこで１時間待っていた。", en: "I ( been / hour / there / an / waiting / had / for ) when he showed up.", ans: "had been waiting there for an hour", hint: "現れた（過去）までの動作の継続なので過去完了進行形を用います。（show up: 現れる）" },
+        { sec: "add4", num: "5", ja: "日本語に合うように，( )内の語句を並べかえて，英文を完成させなさい。\n前日雨が降ったので，芝生がぬれていた。", en: "As ( rained / it / the / day / had / before ), the grass was wet.", ans: "it had rained the day before", hint: "濡れていた（過去）より前に雨が降った（大過去）ので過去完了形を用います。" },
+        { sec: "add5", num: "1", ja: "次の英文を日本語に直しなさい。", en: "Didn't you think that Bob had broken the vase?", ans: "あなたはボブが花瓶を割ったと思わなかったのですか。", hint: "否定疑問文です。思った（過去）より前に割った（大過去）ことを表しています。" },
+        { sec: "add5", num: "2", ja: "次の英文を日本語に直しなさい。", en: "My grandfather will have been dead for 10 years next September.", ans: "私の祖父は次の9月で亡くなって10年になります。", hint: "未来のある時点までの状態の継続を表す未来完了形です。" },
+        { sec: "add5", num: "3", ja: "次の英文を日本語に直しなさい。", en: "We had been watching the Olympic Games since summer vacation started.", ans: "私たちは夏休みが始まってからずっとオリンピックの試合を見ていた。", hint: "過去のある時点から別の過去の時点までの動作の継続を表しています。" },
+        { sec: "add5", num: "4", ja: "次の英文を日本語に直しなさい。", en: "I believed that Ted had gone to Brazil.", ans: "私はテッドがブラジルに行ってしまったと信じていた。", hint: "信じた（過去）より前に行ってしまった（大過去の完了・結果）ことを表しています。" },
+        { sec: "challenge", num: "1", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。\n明日の朝までには，タカシはパスポートを見つけているでしょう。", en: "次の日本語を英語に直しなさい。", ans: "Takashi will have found his passport by tomorrow morning.", hint: "未来のある時点までの完了を表す未来完了形を用います。" },
+        { sec: "challenge", num: "2", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。\nパーカー先生は，カナダに戻るまで，この学校で教えていた。(go back to)", en: "Mr. Parker _________", ans: "Mr. Parker had taught at this school until he went back to Canada. (または had been teaching)", hint: "過去のある時点までの動作・状態の継続を表す過去完了（進行）形を用います。" },
+        { sec: "challenge", num: "3", ja: "CHALLENGE！ 次の日本語を英語に直しなさい。\n彼はようやく学校に来た。彼は３か月間，入院していたのだ。( at last )", en: "次の日本語を英語に直しなさい。", ans: "He came to school at last. He had been in hospital for three months.", hint: "学校に来た（過去）より前に入院していたので過去完了形を用います。" },
+        { sec: "miss", num: "1", ja: "ミスに注意！ 下線部に誤りがあるものを選び，訂正しなさい。\nShe (a)has written a letter (b)and (c)showed it to me.", en: "下線部に誤りがあるものを選び，訂正しなさい。", ans: "(a)has written を wrote に訂正", hint: "andの後に showed（過去形）とあるので、時制の一致から wrote に訂正するのが適切です。" }
+      ],
+      "Review 1 時制・完了形": [
+        { sec: "rev1", num: "1", ja: "(　)内から適切なほうを選びなさい。\nケンは暇があればいつも，自分の部屋でギターを弾いてばかりいる。", en: "Ken ( always play / is always playing ) the guitar in his room when he is free.", ans: "is always playing", hint: "「～してばかりいる」という現在の繰り返される動作への非難・いらだちは、always + 現在進行形で表します。" },
+        { sec: "rev1", num: "2", ja: "(　)内から適切なほうを選びなさい。\n昨年，彼はこの町で就職した。", en: "He ( got / has got ) a job in this town last year.", ans: "got", hint: "last year（昨年）という過去の明確な時点を表す語があるので、過去形を使います。" },
+        { sec: "rev1", num: "3", ja: "(　)内から適切なほうを選びなさい。\nマークがおぼれている男の子を助けたって聞いたかい。", en: "Did you hear that Mark ( has saved / had saved ) a drowning boy?", ans: "had saved", hint: "聞いた（過去）より前に助けた（大過去）ので過去完了形を使います。" },
+        { sec: "rev1", num: "4", ja: "(　)内から適切なほうを選びなさい。\n最近，暑くなってきている。", en: "It ( get / is getting ) hotter lately.", ans: "is getting", hint: "「～になってきている」という変化の途中を表すので、進行形を使います。" },
+        { sec: "rev1", num: "5", ja: "(　)内から適切なほうを選びなさい。\nリサは１か月間，この曲を弾き続けている。", en: "Lisa ( played / has been playing ) this piece for a month.", ans: "has been playing", hint: "1か月間ずっと弾き続けているという過去から現在までの動作の継続なので、現在完了進行形を使います。" },
+        { sec: "rev2", num: "1", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n母親が部屋に入った時，子どもたちは眠っていた。", en: "The children (　　) (　　) when their mother entered the room.", ans: "were sleeping", hint: "母親が入ってきた時（過去）に進行中だった動作なので過去進行形を使います。" },
+        { sec: "rev2", num: "2", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nテイラー氏が訪ねた時，彼女はすでにその箱を開けてしまっていた。", en: "When Mr. Taylor visited her, she (　　) already (　　) the box.", ans: "had, opened", hint: "訪ねた時（過去）にはすでに開け終わっていた（大過去／完了）ので過去完了形を使います。" },
+        { sec: "rev2", num: "3", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nリョウは来月のこの時期に，日本に戻ってくることになっている。", en: "Ryo (　　) (　　) (　　) back to Japan at this time next month.", ans: "will be coming", hint: "来月のこの時期という未来のある時点で進行中の動作、または確定した未来の予定なので未来進行形を使います。" },
+        { sec: "rev2", num: "4", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nジュディーには彼女が仕事をやめて以来，会っていない。", en: "I (　　) not seen Judy (　　) she quit her job.", ans: "have, since", hint: "仕事を辞めてから今まで会っていないという現在までの継続なので現在完了形とsinceを使います。" },
+        { sec: "rev2", num: "5", ja: "日本語に合うように，(　)に適切な語を入れなさい。\n高地では空気が薄い。", en: "The air (　　) (　　) at high altitudes.", ans: "is thin", hint: "高地では空気が薄いというのは一般的な事実・真理なので現在形を使います。（thin: 薄い）" },
+        { sec: "rev2", num: "6", ja: "日本語に合うように，(　)に適切な語を入れなさい。\nその工事は来月で３年続いたことになる。", en: "The construction (　　) (　　) (　　) for three years next month.", ans: "will have continued (または will have been)", hint: "来月で3年間になるという未来の時点までの継続なので、未来完了形を使います。" },
+        { sec: "rev3", num: "1", ja: "各組の文がほぼ同じ意味になるように，(　)に適切な語を入れなさい。ただし，完了形を使うこと。\nNozomi and Stan got married five years ago.", en: "Five years (　　) (　　) (　　) Nozomi and Stan got married.", ans: "have passed since", hint: "「～してから5年が過ぎた」という完了形を用いた表現です。" },
+        { sec: "rev3", num: "2", ja: "各組の文がほぼ同じ意味になるように，(　)に適切な語を入れなさい。ただし，完了形を使うこと。\nCathy went to the US. She is not in Japan now.", en: "Cathy (　　) (　　) (　　) the US.", ans: "has gone to", hint: "「アメリカに行ってしまって（今はここにいない）」という結果を表す現在完了形です。" },
+        { sec: "rev3", num: "3", ja: "各組の文がほぼ同じ意味になるように，(　)に適切な語を入れなさい。ただし，完了形を使うこと。\nWe started to repair the machine yesterday evening. We are still doing the work.", en: "We (　　) (　　) (　　) the machine since yesterday evening.", ans: "have been repairing", hint: "昨日の夕方からずっと修理し続けているという動作の継続なので、現在完了進行形を使います。" },
+        { sec: "rev3", num: "4", ja: "各組の文がほぼ同じ意味になるように，(　)に適切な語を入れなさい。ただし，完了形を使うこと。\nHe took a plane for the first time when he was a college student.", en: "He (　　) (　　) taken a plane until he was a college student.", ans: "had never", hint: "大学生になるまで飛行機に乗ったことがなかったという過去のある時点までの経験の否定なので、過去完了形を使います。" },
+        { sec: "rev4", num: "1", ja: "次の各文の[　]部分が正しい場合は○，誤っている場合は正しい語句を書き，さらに全文を日本語に直しなさい。", en: "She [was having] breakfast when I called on her.\n\n[　]部分の判定・訂正：\n和訳：", ans: "○ / 私が彼女を訪ねた時、彼女は朝食をとっていた。", hint: "過去のある時点で進行中だった動作なので過去進行形で正しいです。（haveは「食べる」の意味では進行形にできます）" },
+        { sec: "rev4", num: "2", ja: "次の各文の[　]部分が正しい場合は○，誤っている場合は正しい語句を書き，さらに全文を日本語に直しなさい。", en: "As soon as I [will get] tickets, I'll tell you.\n\n[　]部分の判定・訂正：\n和訳：", ans: "will get を get に訂正 / チケットを手に入れたらすぐに、あなたに知らせます。", hint: "As soon as は「～するとすぐに」という時を表す副詞節を導くため、未来のことも現在形で表します。" },
+        { sec: "rev4", num: "3", ja: "次の各文の[　]部分が正しい場合は○，誤っている場合は正しい語句を書き，さらに全文を日本語に直しなさい。", en: "They [are discussing] this issue for five hours when I saw them.\n\n[　]部分の判定・訂正：\n和訳：", ans: "are discussing を had been discussing に訂正 / 私が彼らを見た時、彼らは5時間ずっとこの問題について話し合っていた。", hint: "私が見た時（過去）までの動作の継続なので、過去完了進行形にします。" },
+        { sec: "rev4", num: "4", ja: "次の各文の[　]部分が正しい場合は○，誤っている場合は正しい語句を書き，さらに全文を日本語に直しなさい。", en: "Sound [travels] faster in water than in air.\n\n[　]部分の判定・訂正：\n和訳：", ans: "○ / 音は空気中よりも水中の方が速く伝わる。", hint: "変わることのない事実・真理なので現在形で正しいです。" },
+        { sec: "rev4", num: "5", ja: "次の各文の[　]部分が正しい場合は○，誤っている場合は正しい語句を書き，さらに全文を日本語に直しなさい。", en: "I [am belonging] to a drama club at high school.\n\n[　]部分の判定・訂正：\n和訳：", ans: "am belonging を belong に訂正 / 私は高校で演劇部に所属している。", hint: "belong（所属している）は状態動詞なので、進行形にはできません。" },
+        { sec: "rev4", num: "6", ja: "次の各文の[　]部分が正しい場合は○，誤っている場合は正しい語句を書き，さらに全文を日本語に直しなさい。", en: "The same problem [has occurred] yesterday.\n\n[　]部分の判定・訂正：\n和訳：", ans: "has occurred を occurred に訂正 / 昨日、同じ問題が起こった。", hint: "yesterday（昨日）という過去の明確な時点を表す語句があるので、現在完了形は使えず、過去形にします。" },
+        { sec: "rev5", num: "1", ja: "日本語に合うように，(　)内の語句を並べかえて，英文を完成させなさい。\n広島を訪れることがあれば，彼のことを思い出してください。", en: "Please ( him / Hiroshima / if / visit / you / remember).", ans: "remember him if you visit Hiroshima", hint: "if節（条件を表す副詞節）の中は未来のことでも現在形になります。" },
+        { sec: "rev5", num: "2", ja: "日本語に合うように，(　)内の語句を並べかえて，英文を完成させなさい。\n今日，新しい自転車を買う予定ですか。", en: "( buy / you / a new bicycle / going / to / are ) today?", ans: "Are you going to buy a new bicycle", hint: "あらかじめ決まっている予定なので be going to を使った疑問文を作ります。" },
+        { sec: "rev5", num: "3", ja: "日本語に合うように，(　)内の語句を並べかえて，英文を完成させなさい。\nその事業が始まった時，立案からすでに５年が経っていた。", en: "When ( it / had / five years / the project / started / been / , ) since it was planned.", ans: "the project started, it had been five years", hint: "「～してから○年経っていた」という過去完了形の表現です。" },
+        { sec: "rev5", num: "4", ja: "日本語に合うように，(　)内の語句を並べかえて，英文を完成させなさい。\n列車を待っている間，彼は私に質問していた。", en: "( while / asking / me / was / questions / he ) we were waiting for the train.", ans: "He was asking me questions while", hint: "列車を待っている間に進行中だった動作なので過去進行形を使います。" },
+        { sec: "rev6", num: "1", ja: "次の日本語を英語に直しなさい。\n彼女は彼が埼玉に引っ越したことを知らなかった。", en: "次の日本語を英語に直しなさい。", ans: "She didn't know that he had moved to Saitama.", hint: "知らなかった（過去）より前に引っ越した（大過去）ので過去完了形を使います。" },
+        { sec: "rev6", num: "2", ja: "次の日本語を英語に直しなさい。\n私の父は，たいてい夕食後に犬を連れて散歩します。", en: "次の日本語を英語に直しなさい。", ans: "My father usually walks his dog after dinner.", hint: "現在の習慣的な動作なので現在形を使い、頻度を表す副詞 usually は一般動詞の前に置きます。" },
+        { sec: "rev6", num: "3", ja: "次の日本語を英語に直しなさい。\n彼は今日，病気で寝ている。", en: "次の日本語を英語に直しなさい。", ans: "He is ill in bed today. (または He is sick in bed today.)", hint: "現在の状態なので現在形を使います。（ill in bed: 病気で寝ている）" },
+        { sec: "rev6", num: "4", ja: "次の日本語を英語に直しなさい。\n明日の今頃，私は沖縄でダイビングをしているだろう。", en: "次の日本語を英語に直しなさい。", ans: "I will be diving in Okinawa about this time tomorrow.", hint: "明日の今頃（未来のある時点）で進行中の動作なので未来進行形を使います。" }
+      ]
+    };
+
+    const CATEGORIES = Object.keys(QUIZ_DATA_RAW);
+
+    // --- 状態管理 ---
+    let state = {
+      currentCategory: null,
+      questions: [],
+      currentIndex: 0,
+      userAnswer: '',
+      score: { correct: 0, wrong: 0 },
+      isChoice: false,
+      isSort: false
+    };
+
+    // --- DOM要素 ---
+    const screens = {
+      home: document.getElementById('screen-home'),
+      play: document.getElementById('screen-play'),
+      result: document.getElementById('screen-result')
+    };
+    const headerHomeBtn = document.getElementById('header-home-btn');
+    const answerInput = document.getElementById('answer-input');
+    const btnCheckAnswer = document.getElementById('btn-check-answer');
+    const inputPhase = document.getElementById('input-phase');
+    const btnMic = document.getElementById('btn-mic');
+
+    // --- セクション名のヘルパー ---
+    function getSectionTitle(sec) {
+      if (sec.startsWith("add")) {
+        return `Extra Exercises ${sec.replace("add", "")}`;
+      }
+      if (sec.startsWith("rev")) {
+        const revMap = {
+          "rev1": "1 選択問題",
+          "rev2": "2 空所補充",
+          "rev3": "3 書き換え（完了形）",
+          "rev4": "4 正誤判定＆和訳",
+          "rev5": "5 並べ替え",
+          "rev6": "6 英訳"
+        };
+        return revMap[sec] || "Review";
+      }
+      switch(sec) {
+        case "1": return "Exercises 1";
+        case "2": return "Exercises 2";
+        case "3": return "Exercises 3";
+        case "4": return "Exercises 4";
+        case "5": return "Exercises 5";
+        case "challenge": return "CHALLENGE!";
+        case "miss": return "ミスに注意！";
+        default: return "Exercises";
+      }
+    }
+
+    // --- 初期化処理 ---
+    function init() {
+      // カテゴリー一覧の生成
+      const categoryList = document.getElementById('category-list');
+      categoryList.innerHTML = '';
+      
+      CATEGORIES.forEach((cat, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "group relative bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md hover:border-blue-300 transition-all text-left flex items-center justify-between overflow-hidden";
+        btn.onclick = () => startQuiz(cat);
+        
+        let label = cat.includes("Review") ? "REVIEW" : `LESSON ${idx + 4}`;
+        if (cat.includes("Review")) {
+          label = "REVIEW 1";
+        }
+
+        btn.innerHTML = `
+          <div class="absolute inset-0 bg-gradient-to-r from-blue-50 to-indigo-50 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="relative z-10">
+            <span class="text-sm font-bold text-blue-600 tracking-wider">${label}</span>
+            <h3 class="text-xl font-bold mt-1 text-slate-800">${cat}</h3>
+            <p class="text-sm text-slate-500 mt-2">${QUIZ_DATA_RAW[cat].length} 問</p>
+          </div>
+          <div class="relative z-10 w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all">
+            <i data-lucide="play" class="w-5 h-5 ml-0.5"></i>
+          </div>
+        `;
+        categoryList.appendChild(btn);
+      });
+
+      // アイコン描画
+      lucide.createIcons();
+
+      // 入力イベントの設定
+      answerInput.addEventListener('input', (e) => {
+        state.userAnswer = e.target.value;
+        btnCheckAnswer.disabled = state.userAnswer.trim() === '';
+      });
+
+      answerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+          if (state.userAnswer.trim() !== '') {
+            checkAnswer();
+          }
+        }
+      });
+
+      btnCheckAnswer.addEventListener('click', checkAnswer);
+
+      // 音声入力の初期化
+      initSpeechRecognition();
+
+      // 初期画面表示
+      showScreen('home');
+    }
+
+    // --- 音声入力設定 ---
+    let recognition = null;
+    let isRecording = false;
+
+    function initSpeechRecognition() {
+      if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US'; // 英語の音声認識
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          isRecording = true;
+          btnMic.classList.remove('text-slate-400', 'hover:text-blue-600', 'bg-white');
+          btnMic.classList.add('text-white', 'bg-rose-500', 'border-rose-500', 'animate-pulse');
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          // すでにテキストがある場合はスペースを空けて追加
+          if (answerInput.value && !answerInput.value.endsWith(' ')) {
+            answerInput.value += ' ';
+          }
+          // 先頭が大文字になることがあるため、小文字に補正して入力（文頭を除く等の細かい調整も可）
+          answerInput.value += transcript;
+          state.userAnswer = answerInput.value;
+          btnCheckAnswer.disabled = state.userAnswer.trim() === '';
+        };
+
+        recognition.onerror = (event) => {
+          console.error('Speech recognition error', event.error);
+          stopRecording();
+          if (event.error === 'not-allowed') {
+            alert('マイクの使用が許可されていません。ブラウザの設定を確認してください。');
+          }
+        };
+
+        recognition.onend = () => {
+          stopRecording();
+        };
+
+        btnMic.addEventListener('click', () => {
+          if (isRecording) {
+            recognition.stop();
+          } else {
+            try {
+              recognition.start();
+            } catch (e) {
+              console.error(e);
+            }
+          }
+        });
+      } else {
+        btnMic.style.display = 'none'; // 非対応ブラウザでは非表示
+      }
+    }
+
+    function stopRecording() {
+      isRecording = false;
+      btnMic.classList.add('text-slate-400', 'hover:text-blue-600', 'bg-white');
+      btnMic.classList.remove('text-white', 'bg-rose-500', 'border-rose-500', 'animate-pulse');
+    }
+
+    // --- 画面切り替え ---
+    function showScreen(screenName) {
+      Object.values(screens).forEach(el => el.classList.add('hidden'));
+      screens[screenName].classList.remove('hidden');
+      
+      if (screenName === 'home') {
+        headerHomeBtn.classList.add('hidden');
+      } else {
+        headerHomeBtn.classList.remove('hidden');
+      }
+    }
+
+    // --- クイズ開始 ---
+    function startQuiz(category) {
+      state.currentCategory = category;
+      state.questions = QUIZ_DATA_RAW[category];
+      state.currentIndex = 0;
+      state.score = { correct: 0, wrong: 0 };
+      
+      loadQuestion();
+      showScreen('play');
+    }
+
+    // --- 問題の読み込み ---
+    function loadQuestion() {
+      const q = state.questions[state.currentIndex];
+      
+      // UIリセット
+      state.userAnswer = '';
+      answerInput.value = '';
+      btnCheckAnswer.disabled = true;
+      inputPhase.classList.remove('hidden');
+      
+      // モーダルは初期状態で非表示
+      document.getElementById('result-modal').classList.add('hidden');
+      
+      // プログレス
+      document.getElementById('progress-category').innerText = state.currentCategory;
+      document.getElementById('progress-count').innerText = `${state.currentIndex + 1} / ${state.questions.length}`;
+      document.getElementById('progress-bar-fill').style.width = `${(state.currentIndex / state.questions.length) * 100}%`;
+
+      // 問題データセット
+      document.getElementById('q-section-title').innerText = getSectionTitle(q.sec);
+      document.getElementById('q-number').innerText = q.num;
+      document.getElementById('q-ja').innerText = q.ja;
+      document.getElementById('q-en').innerText = q.en;
+
+      // 問題種別の判定
+      let isChoice = false;
+      let isSort = false;
+      let options = [];
+
+      if (q.ja.includes("選") && !q.ja.includes("誤り")) {
+        const matches = [...q.en.matchAll(/\(\s*([^)]+)\s*\)/g)];
+        for (const match of matches) {
+          if (match[1].includes('/')) {
+            isChoice = true;
+            options = match[1].split('/').map(s => s.trim());
+            break;
+          }
+        }
+      } else if (q.ja.includes("並べかえ")) {
+        const matches = [...q.en.matchAll(/\(\s*([^)]+)\s*\)/g)];
+        for (const match of matches) {
+          if (match[1].includes('/')) {
+            isSort = true;
+            options = match[1].split('/').map(s => s.trim());
+            break;
+          }
+        }
+      }
+
+      state.isChoice = isChoice;
+      state.isSort = isSort;
+
+      const choiceContainer = document.getElementById('choice-container');
+      const textInputContainer = document.getElementById('text-input-container');
+      const sortInstruction = document.getElementById('sort-instruction');
+      const wordButtonsContainer = document.getElementById('word-buttons-container');
+
+      if (isChoice) {
+        choiceContainer.innerHTML = '';
+        options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = "w-full py-4 rounded-xl font-bold text-lg bg-white border-2 border-slate-200 text-slate-700 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 transition-all shadow-sm text-left px-6 flex items-center";
+          btn.innerHTML = `<i data-lucide="chevron-right" class="w-5 h-5 mr-3 text-slate-400"></i> ${opt}`;
+          btn.onclick = () => {
+            state.userAnswer = opt; // ボタンを押した瞬間に解答をセットして答え合わせ
+            checkAnswer();
+          };
+          choiceContainer.appendChild(btn);
+        });
+        choiceContainer.classList.remove('hidden');
+        textInputContainer.classList.add('hidden');
+      } else {
+        choiceContainer.classList.add('hidden');
+        textInputContainer.classList.remove('hidden');
+        
+        if (isSort) {
+          sortInstruction.classList.remove('hidden');
+          wordButtonsContainer.classList.remove('hidden');
+          wordButtonsContainer.innerHTML = '';
+          
+          options.forEach(word => {
+            const btn = document.createElement('button');
+            btn.className = "px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 hover:border-blue-400 text-slate-700 rounded-lg font-bold shadow-sm transition-all active:scale-95";
+            btn.innerText = word;
+            btn.onclick = () => {
+              if (answerInput.value && !answerInput.value.endsWith(' ')) {
+                answerInput.value += ' ';
+              }
+              answerInput.value += word + ' ';
+              state.userAnswer = answerInput.value;
+              btnCheckAnswer.disabled = state.userAnswer.trim() === '';
+              answerInput.focus();
+            };
+            wordButtonsContainer.appendChild(btn);
+          });
+        } else {
+          sortInstruction.classList.add('hidden');
+          wordButtonsContainer.classList.add('hidden');
+        }
+
+        // フォーカス
+        setTimeout(() => answerInput.focus(), 50);
+      }
+      lucide.createIcons();
+    }
+
+    // --- 答え合わせフェーズへ ---
+    function checkAnswer() {
+      if (state.userAnswer.trim() === '') return;
+      
+      const q = state.questions[state.currentIndex];
+      
+      // モーダル内にデータをセット
+      document.getElementById('modal-user-answer').innerText = state.userAnswer;
+      document.getElementById('modal-correct-answer').innerText = q.ans;
+      
+      const hintContainer = document.getElementById('modal-hint-container');
+      if (q.hint) {
+        document.getElementById('modal-q-hint').innerText = q.hint;
+        hintContainer.classList.remove('hidden');
+      } else {
+        hintContainer.classList.add('hidden');
+      }
+
+      // --- 全問題で自動判定を行う ---
+      let isCorrect = false;
+      const normUser = state.userAnswer.toLowerCase().replace(/[.,?!()"]/g, '').replace(/\s+/g, ' ').trim();
+      const normAns = q.ans.toLowerCase().replace(/[.,?!()"]/g, '').replace(/\s+/g, ' ').trim();
+
+      if (state.isChoice) {
+        isCorrect = state.userAnswer.trim() === q.ans.trim();
+      } else if (state.isSort) {
+        isCorrect = normUser === normAns || normUser.includes(normAns) || normAns.includes(normUser);
+      } else {
+        // 記述式・空所補充（マイク入力等含む）
+        isCorrect = normUser === normAns;
+      }
+
+      document.getElementById('modal-auto-grade-result').classList.remove('hidden');
+
+      if (isCorrect) {
+        // 正解の場合：自動でスコア加算して「次へ」ボタンのみ表示
+        state.score.correct++;
+        document.getElementById('modal-auto-grade-result').innerHTML = '<span class="text-emerald-600 font-extrabold text-2xl sm:text-3xl flex items-center gap-2 justify-center mb-2"><i data-lucide="check-circle" class="w-8 h-8 sm:w-10 sm:h-10"></i> 正解！</span>';
+        document.getElementById('modal-self-grade').classList.add('hidden');
+        document.getElementById('modal-next-btn').classList.remove('hidden');
+      } else {
+        // 不正解の場合
+        document.getElementById('modal-auto-grade-result').innerHTML = '<span class="text-rose-600 font-extrabold text-2xl sm:text-3xl flex items-center gap-2 justify-center mb-2"><i data-lucide="x-circle" class="w-8 h-8 sm:w-10 sm:h-10"></i> 不正解...</span>';
+        
+        if (state.isChoice || state.isSort) {
+          // 選択式・並べ替え式は自動で不正解スコア加算して「次へ」ボタン
+          state.score.wrong++;
+          document.getElementById('modal-self-grade').classList.add('hidden');
+          document.getElementById('modal-next-btn').classList.remove('hidden');
+        } else {
+          // 記述式は別解やタイポの可能性があるため、自己採点に委ねる
+          document.getElementById('modal-self-grade').classList.remove('hidden');
+          document.getElementById('modal-next-btn').classList.add('hidden');
+          document.getElementById('self-grade-message').innerText = '※別解やタイポの可能性があるため、自己採点してください';
+        }
+      }
+
+      lucide.createIcons();
+      // モーダルを表示
+      document.getElementById('result-modal').classList.remove('hidden');
+    }
+
+    // --- 自己採点 ---
+    function handleSelfGrade(isCorrect) {
+      if (isCorrect) {
+        state.score.correct++;
+      } else {
+        state.score.wrong++;
+      }
+      nextQuestion();
+    }
+
+    // --- 次の問題へ ---
+    function nextQuestion() {
+      // モーダルを閉じる
+      document.getElementById('result-modal').classList.add('hidden');
+      
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex++;
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    // --- 結果画面 ---
+    function showResult() {
+      document.getElementById('result-message').innerText = `${state.currentCategory} の全 ${state.questions.length} 問が終了しました。`;
+      document.getElementById('score-correct').innerText = state.score.correct;
+      document.getElementById('score-wrong').innerText = state.score.wrong;
+      
+      // プログレスバーを100%にする
+      document.getElementById('progress-bar-fill').style.width = `100%`;
+      
+      showScreen('result');
+    }
+
+    // --- リトライ ---
+    function retryQuiz() {
+      startQuiz(state.currentCategory);
+    }
+
+    // --- ホームへ戻る ---
+    function goHome() {
+      showScreen('home');
+    }
+
+    // --- 起動 ---
+    document.addEventListener('DOMContentLoaded', init);
+
+  </script>
+</body>
+</html>
